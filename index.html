@@ -89,7 +89,7 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   cursor: pointer;
   background: radial-gradient(120% 85% at 50% 18%, #B8C5D8 0%, #5F7695 44%, #2C3E57 100%);
   color: #F7FAFD;
-  transition: opacity 0.65s ease, visibility 0.65s ease;
+  transition: opacity 0.85s ease, visibility 0.85s ease;
 }
 .splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-inner { display: flex; flex-direction: column; align-items: center; }
@@ -104,7 +104,7 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   display: inline-block;
   padding: 0 6px;
   clip-path: inset(-30% 100% -30% -10%);
-  animation: scriptReveal 1.8s cubic-bezier(0.5, 0.05, 0.25, 1) 0.1s forwards;
+  animation: scriptReveal 2.4s cubic-bezier(0.45, 0.05, 0.2, 1) 0.1s forwards;
 }
 @keyframes scriptReveal {
   0% { clip-path: inset(-30% 100% -30% -10%); }
@@ -118,7 +118,7 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   text-indent: 0.32em;
   color: rgba(244, 249, 254, 0.92);
   opacity: 0;
-  animation: splashFade 0.7s ease 1.55s forwards;
+  animation: splashFade 0.75s ease 2.3s forwards;
 }
 .splash-sub .amp { font-style: italic; opacity: 0.85; margin: 0 2px; }
 .splash-hint {
@@ -130,7 +130,7 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   text-transform: uppercase;
   color: rgba(233, 240, 248, 0.66);
   opacity: 0;
-  animation: splashFade 0.6s ease 1.85s forwards;
+  animation: splashFade 0.6s ease 2.75s forwards;
 }
 @keyframes splashFade { to { opacity: 1; } }
 
@@ -199,10 +199,10 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   position: relative;
   background: var(--bg);
   text-align: center;
-  padding: calc(26px + env(safe-area-inset-top)) 24px 44px;
+  padding: calc(26px + env(safe-area-inset-top)) 0 44px;
 }
 .hero-title {
-  margin: 38px 0 32px;
+  margin: 38px 24px 32px;
   font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(34px, 12.5vw, 54px);
@@ -211,22 +211,17 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   line-height: 1;
   color: var(--navy-soft);
 }
-.arch-wrap { display: flex; justify-content: center; }
-.arch-frame {
-  width: min(80%, 322px);
-  padding: 12px;
-  border: 1px solid var(--periwinkle);
-  border-radius: 999px 999px 0 0;
-  background: linear-gradient(180deg, rgba(184, 197, 216, 0.22), rgba(184, 197, 216, 0));
-}
-.arch-photo {
+/* 커버 사진: 아치·테두리 없이 가로로 꽉 차는 직사각형 (4:5) */
+.cover-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 999px 999px 0 0;
-  aspect-ratio: 3 / 4.15;
+  border: 0;
+  border-radius: 0;
   background: var(--sky);
 }
 .hero-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.hero-foot { margin-top: 28px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.hero-foot { margin-top: 28px; padding: 0 24px; display: flex; justify-content: center; align-items: center; gap: 10px; }
 .scroll-down-btn {
   width: 38px;
   height: 38px;
@@ -808,12 +803,8 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
   <!-- 1. Cover -->
   <header class="hero" id="heroSection">
     <h1 class="hero-title">WITH LOVE</h1>
-    <div class="arch-wrap">
-      <div class="arch-frame">
-        <div class="arch-photo">
-          <img class="hero-img" id="heroImg" src="hero.jpg" alt="김광록 · 장한솔 웨딩 커버">
-        </div>
-      </div>
+    <div class="cover-photo">
+      <img class="hero-img" id="heroImg" src="hero.jpg" alt="김광록 · 장한솔 웨딩 커버">
     </div>
     <div class="hero-foot">
       <button class="pill-btn" id="changeHeroBtn" type="button" style="display:none; font-size:11.5px; min-height:32px;">
@@ -1786,14 +1777,14 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
       closed = true;
       splash.classList.add('out');
       document.documentElement.classList.remove('splash-lock');
-      setTimeout(() => { splash.remove(); }, 700);
+      setTimeout(() => { splash.remove(); }, 900);
       if (!userPaused && bgm.paused) tryPlayBgm(true);
     };
     splash.addEventListener('click', closeSplash);
     splash.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSplash(); }
     });
-    setTimeout(closeSplash, 2350);
+    setTimeout(closeSplash, 4000);
   })();
 
   /* 9. Google Sheet / Drive 연동 (APPS_SCRIPT_URL 이 있을 때만 동작) */
