@@ -440,11 +440,21 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   border-top: 1px solid var(--line);
 }
 .parent-row:last-child { border-bottom: 1px solid var(--line); }
-.p-label { font-size: 13px; color: var(--muted); }
+.p-label { position: relative; font-size: 13px; color: var(--muted); }
 .p-label b { font-family: var(--font-serif); font-weight: 500; color: var(--ink); font-size: 14px; letter-spacing: 0.01em; }
 .p-child { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .p-child b { font-family: var(--font-serif); font-weight: 600; color: var(--navy); font-size: 14px; }
-.flw { width: 14px; height: 14px; color: var(--periwinkle-deep); vertical-align: -2px; margin-right: 4px; }
+/* 국화꽃 아이콘: 글자 흐름 밖(아버지 왼쪽 여백)에 띄워 신랑·신부 양쪽 글자 시작 열을 똑같이 맞춤 */
+.p-label .flw {
+  position: absolute;
+  left: -18px;
+  top: 0.82em;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  color: var(--periwinkle-deep);
+}
 
 /* ===== Gallery ===== */
 .gallery { background: var(--bg); padding-top: 50px; padding-bottom: 50px; }
