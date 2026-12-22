@@ -168,7 +168,7 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   min-height: 36px;
 }
 
-/* BGM Button (우측 상단) */
+/* BGM Button (우측 상단) — 기본 OFF(회색+사선) / 재생 중 ON(남색+맥박) */
 .music-btn {
   position: fixed;
   top: calc(16px + env(safe-area-inset-top));
@@ -177,17 +177,38 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
   height: 42px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.55);
-  background: var(--navy);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(31, 46, 68, 0.28);
+  background: rgba(82, 100, 122, 0.62);
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(31, 46, 68, 0.18);
   cursor: pointer;
   z-index: 75;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 .music-btn svg.glyph { width: 18px; height: 18px; }
-.music-btn.playing { animation: pulse 2.4s infinite; }
+.music-btn:not(.playing) svg.glyph { opacity: 0.5; }
+.music-btn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 25px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.music-btn.playing {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(31, 46, 68, 0.28);
+  animation: pulse 2.4s infinite;
+}
+.music-btn.playing::after { opacity: 0; }
 @keyframes pulse {
   0% { box-shadow: 0 0 0 0 rgba(142, 163, 191, 0.6); }
   70% { box-shadow: 0 0 0 12px rgba(142, 163, 191, 0); }
@@ -1052,7 +1073,7 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
 </div>
 
 <!-- BGM -->
-<audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
+<audio id="bgmAudio" src="bgm.mp3" loop preload="metadata"></audio>
 
 <!-- RSVP Modal -->
 <div class="modal-backdrop" id="rsvpModal">
@@ -1322,7 +1343,7 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
     localStorage.removeItem('cfg:bgmName');
     $('bgmAudio').src = 'bgm.mp3';
     $('bgmStatusLbl').textContent = '기본 웨딩 BGM';
-    if (!userPaused) tryPlayBgm(true);
+    if (bgmOn) startBgm();
     showToast('기본 웨딩 BGM으로 되돌렸어요');
   };
   $('bgmFileInput').onchange = (e) => {
@@ -1340,8 +1361,7 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
         localStorage.setItem('cfg:bgmName', file.name);
         $('bgmAudio').src = reader.result;
         $('bgmStatusLbl').textContent = `직접 올린 곡: ${file.name}`;
-        userPaused = false;
-        tryPlayBgm(true);
+        if (bgmOn) startBgm();
         showToast('배경음악을 바꿨어요 🎶');
       } catch {
         showToast('파일 용량이 커서 저장하지 못했어요 (더 작은 파일로 시도해 주세요)');
@@ -1733,50 +1753,128 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
     showToast('축하 메시지가 등록되었어요');
   };
 
-  /* 8. Wedding BGM (bgm.mp3) with Auto-start & First-tap Fallback */
+  /* 8. Wedding BGM (bgm.mp3) — 기본 OFF · 음악 버튼을 눌렀을 때만 0 → 0.35로 1.5초 페이드인 */
   const bgm = $('bgmAudio');
-  let userPaused = false;
+  const BGM_TARGET_VOLUME = 0.35;
+  const BGM_FADE_MS = 1500;
+  let bgmOn = false;
+  let bgmFadeFrame = null;
 
-  function syncMusicUI(isPlaying) {
-    $('musicBtn').classList.toggle('playing', isPlaying);
+  // iOS Safari 처럼 audio.volume 을 조절할 수 없는 브라우저에서는 Web Audio GainNode 로 음량을 페이드한다
+  let bgmGain = null;
+  try {
+    bgm.volume = 0;
+    if (bgm.volume !== 0) {
+      bgm.volume = 1;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        ctx.createMediaElementSource(bgm).connect(gain);
+        gain.connect(ctx.destination);
+        bgmGain = { ctx: ctx, node: gain };
+      }
+    }
+  } catch (err) {
+    bgmGain = null;
   }
 
-  function tryPlayBgm(silent) {
-    if (userPaused) return;
-    const p = bgm.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
-        syncMusicUI(true);
-      }).catch(() => {
-        syncMusicUI(false);
-        if (!silent) showToast('화면을 한 번 터치하면 음악이 재생돼요');
-      });
+  function syncMusicUI(isPlaying) {
+    const btn = $('musicBtn');
+    btn.classList.toggle('playing', isPlaying);
+    btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    btn.setAttribute('aria-label', isPlaying ? '배경음악 끄기' : '배경음악 켜기');
+  }
+
+  function setBgmLevel(v) {
+    const level = Math.max(0, Math.min(1, v));
+    if (bgmGain) {
+      bgmGain.node.gain.setValueAtTime(level, bgmGain.ctx.currentTime);
+    } else {
+      bgm.volume = level;
     }
   }
 
-  // Try autoplay on load, and unlock on first interaction if blocked
-  tryPlayBgm(true);
-  ['pointerdown', 'touchstart', 'click'].forEach(evt => {
-    document.addEventListener(evt, () => {
-      if (!userPaused && bgm.paused) tryPlayBgm(true);
-    }, { once: true, passive: true });
-  });
+  function cancelBgmFade() {
+    if (bgmFadeFrame !== null) {
+      cancelAnimationFrame(bgmFadeFrame);
+      bgmFadeFrame = null;
+    }
+  }
 
+  function resumeBgmContext() {
+    if (!bgmGain) return;
+    try {
+      const r = bgmGain.ctx.resume();
+      if (r && typeof r.catch === 'function') r.catch(() => {});
+    } catch (err) {}
+  }
+
+  function fadeInBgm() {
+    cancelBgmFade();
+    resumeBgmContext();
+    setBgmLevel(0);
+    const started = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - started) / BGM_FADE_MS));
+      const eased = 1 - (1 - t) * (1 - t); // 부드럽게 시작해 천천히 멈춤
+      if (t < 1) {
+        setBgmLevel(BGM_TARGET_VOLUME * eased);
+        bgmFadeFrame = requestAnimationFrame(step);
+      } else {
+        setBgmLevel(BGM_TARGET_VOLUME);
+        bgmFadeFrame = null;
+      }
+    };
+    bgmFadeFrame = requestAnimationFrame(step);
+  }
+
+  function startBgm() {
+    bgmOn = true;
+    cancelBgmFade();
+    setBgmLevel(0);
+    resumeBgmContext();
+    syncMusicUI(true);
+    let p;
+    try { p = bgm.play(); } catch (err) { p = null; }
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (!bgmOn) return;
+        fadeInBgm();
+      }).catch(() => {
+        if (!bgmOn) return;
+        bgmOn = false;
+        syncMusicUI(false);
+        showToast('음악을 재생하지 못했어요. 다시 한 번 눌러 주세요');
+      });
+    } else {
+      fadeInBgm();
+    }
+  }
+
+  function stopBgm() {
+    bgmOn = false;
+    cancelBgmFade();
+    bgm.pause();
+    setBgmLevel(0);
+    syncMusicUI(false);
+  }
+
+  // 자동재생 없음 — 하객이 상단 음악 버튼을 직접 눌렀을 때만 재생한다
+  syncMusicUI(false);
   $('musicBtn').onclick = (e) => {
     e.stopPropagation();
-    if (bgm.paused) {
-      userPaused = false;
-      tryPlayBgm(false);
-      showToast('웨딩 BGM이 재생됩니다 🎶');
+    if (!bgmOn) {
+      startBgm();
+      showToast('배경음악을 켰어요 🎶');
     } else {
-      userPaused = true;
-      bgm.pause();
-      syncMusicUI(false);
-      showToast('배경음악을 멈췄어요');
+      stopBgm();
+      showToast('배경음악을 껐어요');
     }
   };
 
-  /* 8.5 Splash Intro — Happily Ever After */
+  /* 8.5 Splash Intro — Happily Ever After (자동으로 닫히지 않고, 직접 탭해야 열립니다) */
   (function initSplash(){
     const splash = $('splash');
     if (!splash) return;
@@ -1788,13 +1886,11 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
       splash.classList.add('out');
       document.documentElement.classList.remove('splash-lock');
       setTimeout(() => { splash.remove(); }, 900);
-      if (!userPaused && bgm.paused) tryPlayBgm(true);
     };
     splash.addEventListener('click', closeSplash);
     splash.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSplash(); }
     });
-    setTimeout(closeSplash, 4000);
   })();
 
   /* 9. Google Sheet / Drive 연동 (APPS_SCRIPT_URL 이 있을 때만 동작) */
