@@ -1253,7 +1253,7 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
     const groomAcc = localStorage.getItem('cfg:groomAcc');
     const brideAcc = localStorage.getItem('cfg:brideAcc');
 
-    $('heroNames').innerHTML = `${esc(groom)} <span class="amp">&amp;</span> ${esc(bride)}`;
+    if ($('heroNames')) $('heroNames').innerHTML = `${esc(groom)} <span class="amp">&amp;</span> ${esc(bride)}`;
     $('inviteNames').textContent = sheetCfg_('초대_제목') || `신랑 ${groom} · 신부 ${bride}`;
     $('rcGroomName').textContent = `신랑 ${groom}`;
     $('rcBrideName').textContent = `신부 ${bride}`;
