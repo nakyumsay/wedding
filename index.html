@@ -644,9 +644,14 @@ html.splash-lock, html.splash-lock body { overflow: hidden; }
 }
 .acc-body { display: none; padding: 14px 16px; background: #fff; border-top: 1px solid var(--line); font-size: 13.5px; }
 .acc-body.open { display: block; }
+.acc-head .glyph { transition: transform 0.2s ease; }
+.acc-head[aria-expanded="true"] .glyph { transform: rotate(180deg); }
 .acc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; }
 .acc-row + .acc-row { border-top: 1px dashed var(--line); }
-.acc-num-val { color: var(--muted); }
+.acc-info { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.acc-bank { font-family: var(--font-serif); font-weight: 600; color: var(--navy); font-size: 13.5px; white-space: nowrap; }
+.acc-num-val { color: var(--ink); font-weight: 500; letter-spacing: 0.02em; }
+.acc-owner { flex-basis: 100%; color: var(--muted); font-size: 12.5px; }
 
 /* ===== 8. Message (Guestbook) ===== */
 .message { background: var(--sky); padding: 62px 26px 60px; }
@@ -994,41 +999,49 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
   </section>
 
   <!-- 7. Account -->
-  <section class="section account" id="accountSection" hidden>
+  <section class="section account" id="accountSection">
     <span class="short-rule"></span>
     <h2 class="sec-h">마음 전하실 곳</h2>
     <p class="sec-sub">참석이 어려우신 분들을 위해<br>계좌번호를 안내드립니다.</p>
 
-    <div class="acc-tabs" role="tablist">
-      <button class="acc-tab active" id="accTabGroom" type="button" role="tab">신랑측에게</button>
-      <button class="acc-tab" id="accTabBride" type="button" role="tab">신부측에게</button>
+    <div class="acc-tabs" role="tablist" hidden>
+      <button class="acc-tab" id="accTabGroom" type="button" role="tab" hidden>신랑측에게</button>
+      <button class="acc-tab active" id="accTabBride" type="button" role="tab" hidden>신부측에게</button>
     </div>
 
     <div class="acc-panel" id="accGroomPanel">
-      <div class="acc-box">
-        <button class="acc-head" type="button" data-acc="groom">
+      <div class="acc-box" id="groomAccBox">
+        <button class="acc-head" type="button" data-acc="groom" aria-expanded="true">
           <span>신랑 계좌번호</span>
           <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
         </button>
-        <div class="acc-body" id="accGroom">
+        <div class="acc-body open" id="accGroom">
           <div class="acc-row">
-            <div><strong id="groomAccName">신랑 김광록</strong><br><span id="groomAccNum" class="acc-num-val"></span></div>
-            <button class="btn btn-sm" type="button" id="copyGroomAcc">복사</button>
+            <div class="acc-info">
+              <span class="acc-bank" id="groomAccBank">국민은행</span>
+              <span class="acc-num-val" id="groomAccNum">03740104148758</span>
+              <span class="acc-owner" id="groomAccName">예금주 김광록</span>
+            </div>
+            <button class="btn btn-soft btn-sm" type="button" id="copyGroomAcc">복사</button>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="acc-panel" id="accBridePanel" hidden>
-      <div class="acc-box">
-        <button class="acc-head" type="button" data-acc="bride">
+    <div class="acc-panel" id="accBridePanel">
+      <div class="acc-box" id="brideAccBox">
+        <button class="acc-head" type="button" data-acc="bride" aria-expanded="true">
           <span>신부 계좌번호</span>
           <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
         </button>
-        <div class="acc-body" id="accBride">
+        <div class="acc-body open" id="accBride">
           <div class="acc-row">
-            <div><strong id="brideAccName">신부 장한솔</strong><br><span id="brideAccNum" class="acc-num-val"></span></div>
-            <button class="btn btn-sm" type="button" id="copyBrideAcc">복사</button>
+            <div class="acc-info">
+              <span class="acc-bank" id="brideAccBank">하나은행</span>
+              <span class="acc-num-val" id="brideAccNum">36191042207407</span>
+              <span class="acc-owner" id="brideAccName">예금주 장한솔</span>
+            </div>
+            <button class="btn btn-soft btn-sm" type="button" id="copyBrideAcc">복사</button>
           </div>
         </div>
       </div>
@@ -1130,9 +1143,9 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
       <label class="field-lbl">초대 인사말 (친구·지인용)</label>
       <textarea id="editGreetingFriend"></textarea>
       <label class="field-lbl">신랑측 계좌번호</label>
-      <input class="input" id="editGroomAcc" placeholder="예: 국민 123-456-7890 (홍길동)">
+      <input class="input" id="editGroomAcc" placeholder="예: 국민 123456-78-901234 (예금주 김광록)">
       <label class="field-lbl">신부측 계좌번호</label>
-      <input class="input" id="editBrideAcc" placeholder="예: 신한 110-123-456789 (장한솔)">
+      <input class="input" id="editBrideAcc" placeholder="예: 하나은행 36191042207407 (예금주 장한솔)">
       <label class="field-lbl">배경음악(BGM) 파일 직접 바꾸기</label>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <button class="btn btn-soft btn-sm" type="button" id="pickBgmBtn">오디오 파일 올리기</button>
@@ -1201,6 +1214,8 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
      Apps Script 웹 앱을 배포한 뒤 받은 URL(.../exec)을 아래 APPS_SCRIPT_URL 따옴표 안에 넣으면
      RSVP·방명록·설정·사진이 구글 시트/드라이브와 연결됩니다. 비어 있으면 기존처럼 이 기기(localStorage)에만 저장됩니다. */
   const APPS_SCRIPT_URL = "";
+  const DEFAULT_GROOM_ACC = '국민은행 03740104148758 (예금주 김광록)';
+  const DEFAULT_BRIDE_ACC = '하나은행 36191042207407 (예금주 장한솔)';
 
   const $ = (id) => document.getElementById(id);
   function showToast(msg) {
@@ -1281,11 +1296,12 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
     $('rcBrideName').textContent = `신부 ${bride}`;
     $('contactGroomName').textContent = groom;
     $('contactBrideName').textContent = bride;
-    if ($('groomAccName')) $('groomAccName').textContent = `신랑 ${groom}`;
-    if ($('brideAccName')) $('brideAccName').textContent = `신부 ${bride}`;
+    if ($('groomAccName')) $('groomAccName').textContent = `예금주 ${groom}`;
+    if ($('brideAccName')) $('brideAccName').textContent = `예금주 ${bride}`;
     renderGreeting();
-    if (groomAcc) $('groomAccNum').textContent = groomAcc;
-    if (brideAcc) $('brideAccNum').textContent = brideAcc;
+    setAccText('groom', groomAcc || DEFAULT_GROOM_ACC);
+    setAccText('bride', brideAcc || DEFAULT_BRIDE_ACC);
+    updateAccountVisibility();
 
     const heroSaved = localStorage.getItem('hero_img');
     if (heroSaved) $('heroImg').src = heroSaved;
@@ -1305,13 +1321,53 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
     return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
 
+  /* 계좌 표시: "은행 계좌번호 (예금주)" 문자열을 은행·계좌번호·예금주로 나눠 보여 준다 */
+  function setAccText(side, raw) {
+    const s = String(raw || '').trim();
+    const bankEl = $(side + 'AccBank');
+    const numEl = $(side + 'AccNum');
+    const nameEl = $(side + 'AccName');
+    if (!bankEl || !numEl || !nameEl) return;
+    const numM = s.match(/\d[\d-]{5,}\d/);
+    if (!numM) {
+      bankEl.textContent = '';
+      numEl.textContent = s;
+      return;
+    }
+    bankEl.textContent = s.slice(0, numM.index).trim();
+    numEl.textContent = numM[0];
+    let holder = s.slice(numM.index + numM[0].length).trim()
+      .replace(/^[(\[]\s*/, '').replace(/\s*[)\]]$/, '').trim()
+      .replace(/^예금주\s*/, '');
+    if (holder) nameEl.textContent = '예금주 ' + holder;
+  }
+
+  function accNumberOnly(text) {
+    const m = String(text || '').match(/\d[\d-]{5,}\d/);
+    return (m ? m[0] : String(text || '')).replace(/[^0-9]/g, '');
+  }
+
+  /* 신랑·신부 계좌를 탭 없이 한 화면에 나란히 보여 준다. 값이 없는 쪽 소그룹만 숨김 */
+  function updateAccountVisibility() {
+    const hasG = (($('groomAccNum').textContent || '').trim() !== '') || !!document.getElementById('rpGroom');
+    const hasB = (($('brideAccNum').textContent || '').trim() !== '') || !!document.getElementById('rpBride');
+    const tabsEl = document.querySelector('.acc-tabs');
+    if (tabsEl) tabsEl.hidden = true;
+    if ($('accGroomPanel')) $('accGroomPanel').hidden = !hasG;
+    if ($('accBridePanel')) $('accBridePanel').hidden = !hasB;
+    if ($('groomAccBox')) $('groomAccBox').hidden = !hasG;
+    if ($('brideAccBox')) $('brideAccBox').hidden = !hasB;
+    const sec = $('accountSection');
+    if (sec) sec.hidden = !(hasG || hasB);
+  }
+
   $('openEditBtn').onclick = () => {
     $('editGroom').value = localStorage.getItem('cfg:groom') || '김광록';
     $('editBride').value = localStorage.getItem('cfg:bride') || '장한솔';
     $('editGreetingAdult').value = localStorage.getItem('cfg:greetingAdult') || DEFAULT_GREETING_ADULT;
     $('editGreetingFriend').value = localStorage.getItem('cfg:greetingFriend') || DEFAULT_GREETING_FRIEND;
     $('editGroomAcc').value = localStorage.getItem('cfg:groomAcc') || '';
-    $('editBrideAcc').value = localStorage.getItem('cfg:brideAcc') || '';
+    $('editBrideAcc').value = localStorage.getItem('cfg:brideAcc') || DEFAULT_BRIDE_ACC;
     $('editModal').classList.add('open');
   };
 
@@ -1571,31 +1627,48 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
 
   /* 6. Copy & Accordion */
   function copyText(text, label) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      if (ok) { showToast(label + ' 복사했어요'); return; }
-    } catch {}
-    showToast('텍스트를 길게 눌러 복사해 주세요');
+    const fallback = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { showToast(label + ' 복사했어요'); return; }
+      } catch {}
+      showToast('텍스트를 길게 눌러 복사해 주세요');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(label + ' 복사했어요'))
+        .catch(fallback);
+      return;
+    }
+    fallback();
   }
   $('copyAddrBtn').onclick = () => copyText('서울특별시 강서구 마곡중앙5로 6', '주소를');
-  $('copyGroomAcc').onclick = () => copyText($('groomAccNum').textContent, '계좌번호를');
-  $('copyBrideAcc').onclick = () => copyText($('brideAccNum').textContent, '계좌번호를');
+  $('copyGroomAcc').onclick = () => copyText(accNumberOnly($('groomAccNum').textContent), '계좌번호를');
+  $('copyBrideAcc').onclick = () => copyText(accNumberOnly($('brideAccNum').textContent), '계좌번호를');
 
   document.querySelectorAll('.acc-head').forEach(btn => {
     btn.onclick = () => {
       const target = btn.dataset.acc === 'groom' ? $('accGroom') : $('accBride');
-      target.classList.toggle('open');
+      const open = target.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
   });
 
+  let accSide = 'bride';
   function switchAccTab(side) {
+    accSide = side;
     $('accTabGroom').classList.toggle('active', side === 'groom');
     $('accTabBride').classList.toggle('active', side === 'bride');
     $('accGroomPanel').hidden = side !== 'groom';
@@ -1984,34 +2057,13 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
       groomParent: sheetCfg_('신랑혼주_계좌'),
       brideParent: sheetCfg_('신부혼주_계좌')
     };
-    const boxGroom = $('accGroom') ? $('accGroom').closest('.acc-box') : null;
-    const boxBride = $('accBride') ? $('accBride').closest('.acc-box') : null;
-    if (boxGroom) {
-      boxGroom.style.display = acc.groom ? '' : 'none';
-      if (acc.groom) $('groomAccNum').textContent = acc.groom;
-    }
-    if (boxBride) {
-      boxBride.style.display = acc.bride ? '' : 'none';
-      if (acc.bride) $('brideAccNum').textContent = acc.bride;
-    }
-    // 혼주 계좌는 각각 신랑측/신부측 탭 안에 추가
+    // 시트 설정에 계좌가 적혀 있을 때만 기본 계좌를 덮어쓴다 (비어 있으면 페이지 기본값 유지)
+    if (acc.groom) setAccText('groom', acc.groom);
+    if (acc.bride) setAccText('bride', acc.bride);
+    // 혼주 계좌는 각각 신랑측/신부측 계좌 상자 아래에 추가
     addRemoteAccBox_($('accGroomPanel'), 'rpGroom', '신랑 혼주 계좌번호', '신랑 혼주', acc.groomParent);
     addRemoteAccBox_($('accBridePanel'), 'rpBride', '신부 혼주 계좌번호', '신부 혼주', acc.brideParent);
-
-    const hasG = !!(acc.groom || acc.groomParent);
-    const hasB = !!(acc.bride || acc.brideParent);
-    const tabG = $('accTabGroom');
-    const tabB = $('accTabBride');
-    if (tabG) tabG.hidden = !hasG;
-    if (tabB) tabB.hidden = !hasB;
-    const tabsEl = document.querySelector('.acc-tabs');
-    if (tabsEl) tabsEl.style.gridTemplateColumns = (hasG && hasB) ? '' : '1fr';
-    if (hasG) switchAccTab('groom');
-    else if (hasB) switchAccTab('bride');
-
-    const anyAcc = hasG || hasB;
-    const sec = $('accountSection');
-    if (sec) sec.hidden = !anyAcc;
+    updateAccountVisibility();
   }
 
   function addRemoteAccBox_(group, boxId, label, nameText, value) {
@@ -2037,7 +2089,7 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
           '</div>' +
         '</div>';
       box.querySelector('.acc-head').onclick = () => box.querySelector('.acc-body').classList.toggle('open');
-      box.querySelector('.acc-copy-btn').onclick = () => copyText(box.querySelector('.acc-num-val').textContent, '계좌번호를');
+      box.querySelector('.acc-copy-btn').onclick = () => copyText(accNumberOnly(box.querySelector('.acc-num-val').textContent), '계좌번호를');
       group.appendChild(box);
     }
     box.querySelector('.acc-num-val').textContent = value;
