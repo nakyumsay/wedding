@@ -1288,9 +1288,11 @@ svg.glyph { stroke-linecap: round; stroke-linejoin: round; }
   let currentTone = new URLSearchParams(location.search).get('to') === 'friend' ? 'friend' : 'adult';
 
   function renderGreeting() {
-    const sheetMsg = sheetCfg_('초대_문구');
+    // 설정 탭의 옛 기본 문구('귀한 인연으로 만나…')는 무시하고, 직접 바꾼 문구만 어른·직장용 인사말에 반영한다(친구용은 친구용 기본 문구 유지 → 토글 정상 작동)
+    const rawSheetMsg = sheetCfg_('초대_문구');
+    const sheetMsg = /^귀한\s*인연으로\s*만나/.test(rawSheetMsg) ? '' : rawSheetMsg;
     const adult = sheetMsg || localStorage.getItem('cfg:greetingAdult') || DEFAULT_GREETING_ADULT;
-    const friend = sheetMsg || localStorage.getItem('cfg:greetingFriend') || DEFAULT_GREETING_FRIEND;
+    const friend = localStorage.getItem('cfg:greetingFriend') || DEFAULT_GREETING_FRIEND;
     $('greetingBody').textContent = currentTone === 'friend' ? friend : adult;
     $('toggleToneBtn').textContent = currentTone === 'friend' ? '친구용 보는 중' : '어른용 보는 중';
   }
